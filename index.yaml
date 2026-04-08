@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2026 璀璨之星爭奪戰</title>
+  <style>
+    /* === 核心變數 === */
+    :root {
+      --bg-dark: #0a0c14;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --accent-gold: #fbbf24;
+      --accent-silver: #e2e8f0;
+      --accent-bronze: #d97706;
+      --skeleton-base: #1e293b;
+      --skeleton-shine: #334155;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.1), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.15), transparent 40%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* === Header & Tabs === */
+    .header { text-align: center; padding: 40px 20px 20px; }
+    .title {
+      font-size: 28px; font-weight: 800; margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+
+    .tab-container {
+      display: flex; background: rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 4px; margin: 0 auto 24px;
+      max-width: 280px; backdrop-filter: blur(10px);
+    }
+    .tab {
+      flex: 1; padding: 8px; border-radius: 10px; font-size: 14px;
+      color: var(--text-muted); cursor: pointer; border: none; background: transparent;
+      transition: all 0.3s; font-weight: 600;
+    }
+    .tab.active { background: var(--accent-gold); color: #000; }
+
+    /* === Podium (前三名區塊) === */
+    .podium-section {
+      display: flex; justify-content: center; align-items: flex-end;
+      gap: 12px; margin-bottom: 30px; padding: 0 10px; height: 220px;
+    }
+    .podium-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 16px 16px 8px 8px; width: 30%; position: relative;
+      display: flex; flex-direction: column; align-items: center; padding-bottom: 15px;
+      transition: transform 0.3s;
+    }
+    .rank-1 { height: 100%; z-index: 2; border-color: var(--accent-gold); box-shadow: 0 10px 30px rgba(251,191,36,0.15); transform: scale(1.05); }
+    .rank-2 { height: 85%; }
+    .rank-3 { height: 75%; }
+
+    .avatar-wrap {
+      position: relative; margin-top: -25px; margin-bottom: 10px;
+    }
+    .avatar {
+      width: 60px; height: 60px; border-radius: 50%; border: 3px solid #333;
+      object-fit: cover; background: #222;
+    }
+    .rank-1 .avatar { width: 75px; height: 75px; border-color: var(--accent-gold); }
+    .rank-2 .avatar { border-color: var(--accent-silver); }
+    .rank-3 .avatar { border-color: var(--accent-bronze); }
+
+    .badge {
+      position: absolute; bottom: -5px; right: -5px; width: 24px; height: 24px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; color: #000;
+    }
+    .rank-1 .badge { background: var(--accent-gold); }
+    .rank-2 .badge { background: var(--accent-silver); }
+    .rank-3 .badge { background: var(--accent-bronze); }
+
+    .podium-id { font-size: 12px; font-weight: 600; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; }
+    .podium-score { font-size: 13px; color: var(--accent-gold); font-weight: 700; display: flex; align-items: center; gap: 2px; }
+
+    /* === List View (4名以後) === */
+    .container { max-width: 500px; margin: 0 auto; padding: 0 16px; }
+    .glass-card {
+      background: var(--glass-bg); border: 1px solid var(--glass-border);
+      border-radius: 16px; padding: 12px; backdrop-filter: blur(12px);
+    }
+    .list-item {
+      display: flex; align-items: center; padding: 12px 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .list-rank { width: 30px; font-weight: 700; color: var(--text-muted); font-size: 14px; }
+    .list-avatar { width: 40px; height: 40px; border-radius: 50%; margin: 0 12px; border: 1px solid var(--glass-border); }
+    .list-info { flex: 1; }
+    .list-id { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+    .list-score { font-size: 13px; color: var(--accent-gold); font-weight: 600; display: flex; align-items: center; gap: 3px; }
+
+    .diamond-icon { width: 12px; height: 12px; fill: var(--accent-gold); }
+
+    /* === 介面切換器 === */
+    .lang-switcher {
+      position: absolute; top: 16px; right: 16px; background: var(--glass-bg);
+      border: 1px solid var(--glass-border); color: #fff; padding: 4px 10px;
+      border-radius: 20px; font-size: 12px; cursor: pointer;
+    }
+
+    #dev-banner {
+      display: none; position: fixed; top: 0; width: 100%; background: #ef4444;
+      color: #fff; text-align: center; padding: 5px; font-size: 12px; z-index: 10000;
+    }
+
+    /* Skeleton */
+    .skeleton { background: var(--skeleton-base); border-radius: 4px; color: transparent !important; }
+  </style>
+</head>
+<body>
+
+  <div id="dev-banner">⚠️ [DEV MODE] 目前顯示假資料</div>
+  <button class="lang-switcher" onclick="toggleLang()" id="langBtn">繁體中文</button>
+
+  <div class="header">
+    <div class="title" data-i18n="title">2026 璀璨之星爭奪戰</div>
+    <div class="subtitle" data-i18n="time">活動時間：2026/04/07 ~ 2026/04/30</div>
+    
+    <div class="tab-container">
+      <button class="tab active" id="tab-daily" onclick="switchTab('daily')" data-i18n="daily">日榜</button>
+      <button class="tab" id="tab-weekly" onclick="switchTab('weekly')" data-i18n="weekly">週榜</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="podium-section" id="podium-area">
+      </div>
+
+    <div class="glass-card">
+      <div id="leaderboard-list">
+        </div>
+    </div>
+  </div>
+
+  <script>
+    const API_ENDPOINT = 'https://swag-campaign-api-905468082258.asia-east1.run.app/api/leaderboard';
+    const DEFAULT_AVATAR = 'https://public.swag.live/users/57ae1df0ea98d65045af6eee/picture.jpg'; // 也可以用透明圖
+    
+    let swagToken = null;
+    let currentPeriod = 'daily'; // 'daily' or 'weekly'
+    let currentLangIdx = 0;
+    const langs = ['zh-TW', 'en', 'ja'];
+    const i18n = {
+      'zh-TW': { title: '2026 璀璨之星爭奪戰', time: '活動時間：2026/04/07 ~ 2026/04/30', daily: '日榜', weekly: '週榜', unranked: '未上榜' },
+      'en': { title: '2026 Star Diamond Battle', time: 'Period: Apr 7 - Apr 30, 2026', daily: 'Daily', weekly: 'Weekly', unranked: 'Unranked' },
+      'ja': { title: '2026 スターダイヤ争奪戦', time: '開催期間：2026/04/07 ~ 2026/04/30', daily: 'デイリー', weekly: '週間', unranked: '圏外' }
+    };
+
+    // 生成頭像 URL 變數化邏輯
+    function getAvatarUrl(userId) {
+      if (!userId || userId.includes('***')) return DEFAULT_AVATAR; 
+      return `https://public.swag.live/users/${userId}/picture.jpg`;
+    }
+
+    function switchTab(type) {
+      if (currentPeriod === type) return;
+      currentPeriod = type;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById(`tab-${type}`).classList.add('active');
+      
+      if (swagToken) {
+        fetchApiData(swagToken);
+      } else if (window.self === window.top) {
+        enableDevMode(); // 本地測試用
+      }
+    }
+
+    function renderData(leaderboard) {
+      const podiumArea = document.getElementById('podium-area');
+      const listArea = document.getElementById('leaderboard-list');
+      
+      podiumArea.innerHTML = '';
+      listArea.innerHTML = '';
+
+      if (!leaderboard || leaderboard.length === 0) {
+        listArea.innerHTML = '<div style="text-align:center;padding:20px;color:#666;">暫無資料</div>';
+        return;
+      }
+
+      // 1. 處理前三名 (為了排列，順序通常是 2nd, 1st, 3rd)
+      const top3 = [
+        leaderboard.find(u => u.rank === 2),
+        leaderboard.find(u => u.rank === 1),
+        leaderboard.find(u => u.rank === 3)
+      ].filter(u => u !== undefined);
+
+      top3.forEach(user => {
+        const card = document.createElement('div');
+        card.className = `podium-card rank-${user.rank}`;
+        card.innerHTML = `
+          <div class="avatar-wrap">
+            <img class="avatar" src="${getAvatarUrl(user.user_id)}" onerror="this.src='${DEFAULT_AVATAR}'">
+            <div class="badge">${user.rank === 1 ? '1' : (user.rank === 2 ? '2' : '3')}</div>
+          </div>
+          <div class="podium-id">${user.user_id || user.masked_user_id}</div>
+          <div class="podium-score">
+            <svg class="diamond-icon" viewBox="0 0 24 24"><path d="M12 2L2 9l10 13L22 9l-10-7z"/></svg>
+            ${user.total_diamonds.toLocaleString()}
+          </div>
+        `;
+        podiumArea.appendChild(card);
+      });
+
+      // 2. 處理 4 名以後
+      const others = leaderboard.filter(u => u.rank > 3);
+      others.forEach(user => {
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `
+          <div class="list-rank">${user.rank}</div>
+          <img class="list-avatar" src="${getAvatarUrl(user.user_id)}" onerror="this.src='${DEFAULT_AVATAR}'">
+          <div class="list-info">
+            <div class="list-id">${user.user_id || user.masked_user_id}</div>
+            <div class="list-score">
+              <svg class="diamond-icon" viewBox="0 0 24 24"><path d="M12 2L2 9l10 13L22 9l-10-7z"/></svg>
+              ${user.total_diamonds.toLocaleString()}
+            </div>
+          </div>
+        `;
+        listArea.appendChild(item);
+      });
+    }
+
+    async function fetchApiData(token) {
+      try {
+        // 抓取邏輯增加 period 參數，假設後端支援 type=daily/weekly
+        const res = await fetch(`${API_ENDPOINT}?type=${currentPeriod}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        renderData(data.leaderboard);
+      } catch (err) {
+        console.error('Fetch Error:', err);
+      }
+    }
+
+    // === 下方為原有的通訊與語言邏輯 (略微微調) ===
+
+    function toggleLang() {
+      currentLangIdx = (currentLangIdx + 1) % langs.length;
+      const langKey = langs[currentLangIdx];
+      const dict = i18n[langKey];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.innerText = dict[el.getAttribute('data-i18n')];
+      });
+      document.getElementById('langBtn').innerText = langKey === 'zh-TW' ? '繁體中文' : (langKey === 'en' ? 'English' : '日本語');
+    }
+
+    function enableDevMode() {
+      document.getElementById('dev-banner').style.display = 'block';
+      const mockData = [
+        { rank: 1, user_id: "57ae1df0ea98d65045af6eee", total_diamonds: 999999 },
+        { rank: 2, user_id: "60a1234567890", total_diamonds: 888888 },
+        { rank: 3, user_id: "60b9876543210", total_diamonds: 777777 },
+        { rank: 4, user_id: "60c1112223334", total_diamonds: 555555 },
+        { rank: 5, user_id: "60d5556667778", total_diamonds: 444444 }
+      ];
+      renderData(mockData);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.self === window.top) setTimeout(enableDevMode, 1000);
+      window.parent.postMessage({ type: 'IFRAME_READY' }, '*');
+    });
+
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (data.type === 'SET_TOKEN') {
+        swagToken = data.token;
+        fetchApiData(swagToken);
+      }
+    });
+
+  </script>
+</body>
+</html>
